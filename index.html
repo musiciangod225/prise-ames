@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prise d'âmes</title>
+<meta name="description" content="Point quotidien des effectifs et des services du peloton musique.">
+<meta property="og:title" content="Prise d'âmes">
+<meta property="og:description" content="Point quotidien des effectifs et des services du peloton musique.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#EDF0F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A1220" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Prise d'âmes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<noscript><p class="boot">Cette application a besoin de JavaScript. Activez-le dans votre navigateur.</p></noscript>
+
+<div id="boot" class="boot"><p>Chargement…</p></div>
+
+<div id="banner" class="banner" hidden>
+  <div class="wrap"><p id="bannerTxt"></p></div>
+</div>
+
+<div id="installBar" class="banner install" hidden>
+  <div class="wrap bar-in">
+    <p id="installTxt"></p>
+    <div class="bar-btns">
+      <button id="installGo" class="btn primary" type="button">Installer</button>
+      <button id="installLater" class="link" type="button">Plus tard</button>
+    </div>
+  </div>
+</div>
+
+<!-- Connexion -->
+<section id="loginView" class="login" hidden>
+  <div class="wrap">
+    <div class="card">
+      <p id="lgEyebrow" class="eyebrow">Peloton musique</p>
+      <h1>Prise d'âmes</h1>
+      <form id="loginForm" novalidate>
+        <label class="field">Identifiant
+          <input id="lgId" type="email" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+        </label>
+        <label class="field">Mot de passe
+          <input id="lgPw" type="password" autocomplete="current-password">
+        </label>
+        <p id="lgErr" class="err" role="alert"></p>
+        <button id="lgGo" class="btn primary" type="submit">Se connecter</button>
+        <button id="lgForgot" class="link" type="button">Mot de passe oublié</button>
+      </form>
+      <p class="muted small">Accès réservé au personnel autorisé du peloton.</p>
+      <button id="lgSetup" class="link" type="button">Configuration de l'application</button>
+    </div>
+  </div>
+</section>
+
+<!-- Message bloquant (compte non autorisé, première ouverture sans réseau) -->
+<section id="gateView" class="login" hidden>
+  <div class="wrap">
+    <div class="card">
+      <h2 id="gateTitle"></h2>
+      <p id="gateMsg" class="muted gate-msg"></p>
+      <div class="gate-btns">
+        <button id="gateRetry" class="btn primary" type="button" hidden>Réessayer</button>
+        <button id="gateOut" class="btn" type="button" hidden>Se déconnecter</button>
+        <button id="gateSetup" class="btn" type="button" hidden>Configuration</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Rejoindre un peloton avec un lien d'invitation -->
+<section id="joinView" class="login" hidden>
+  <div class="wrap">
+    <div class="card">
+      <p class="eyebrow">Peloton musique</p>
+      <h2>Rejoindre le peloton</h2>
+      <p class="muted gate-msg">Ce lien relie l'application au projet « <b id="joinProj"></b> ». Continuez seulement si vous l'avez reçu du service général de votre unité.</p>
+      <div class="gate-btns">
+        <button id="joinGo" class="btn primary" type="button">Rejoindre</button>
+        <button id="joinNo" class="btn" type="button">Annuler</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Configuration : première ouverture et administration -->
+<section id="setupView" class="setup" hidden>
+  <div class="wrap">
+    <header class="setup-head">
+      <p class="eyebrow">Peloton musique</p>
+      <h1>Configuration</h1>
+      <p id="setupStatus" class="setup-status"></p>
+    </header>
+
+    <div class="card grid12">
+      <h2><span class="num">1</span>Relier l'application</h2>
+      <p id="cfgDone" class="ok" hidden>Fait : l'application est reliée à Firebase.</p>
+      <div id="cfgBox" class="grid12">
+        <p class="muted">Collez le <b>lien d'invitation</b> reçu du service général, ou le <b>bloc de configuration</b> copié depuis Firebase.</p>
+        <label class="field">Lien ou bloc de configuration
+          <textarea id="cfgIn" rows="5" spellcheck="false" autocapitalize="none" autocorrect="off" placeholder="Lien d'invitation, ou : const firebaseConfig = { … }"></textarea>
+        </label>
+        <div class="btn-row"><button id="cfgSave" class="btn primary" type="button">Enregistrer</button></div>
+        <p id="cfgMsg" class="err" role="status"></p>
+        <details class="how">
+          <summary>Je dois créer le projet Firebase (service général)</summary>
+          <ol>
+            <li>Touchez « Ouvrir Firebase » et connectez-vous avec un compte Google.</li>
+            <li>Touchez « Créer un projet », donnez un nom (par exemple <i>prise-d-ames</i>), refusez Google Analytics, puis « Créer ».</li>
+            <li>Sur la page du projet, touchez l'icône <b>&lt;/&gt;</b> (application Web), donnez un nom, puis « Enregistrer l'application ».</li>
+            <li>Firebase affiche un bloc de texte nommé « firebaseConfig ». Copiez-le en entier, revenez ici et collez-le dans la case ci-dessus.</li>
+          </ol>
+          <a class="btn" href="https://console.firebase.google.com/" target="_blank" rel="noopener">Ouvrir Firebase</a>
+        </details>
+      </div>
+      <button id="setupReset" class="link warn" type="button" hidden>Changer de projet Firebase</button>
+    </div>
+
+    <div id="setupAdmin" class="grid16" hidden>
+      <div class="card grid12">
+        <h2><span class="num">2</span>Comptes et règles de sécurité</h2>
+        <p class="muted">Dans Firebase, ouvrez votre projet, puis :</p>
+        <ol class="steps">
+          <li><b>Authentication</b> (Authentification) : « Commencer », puis « Adresse e-mail/Mot de passe » : activez et enregistrez. Onglet « Users » (Utilisateurs) : « Ajouter un utilisateur », et créez un compte pour vous et un pour le commandant (adresse + mot de passe).</li>
+          <li><b>Firestore Database</b> : « Créer une base de données », choisissez le mode <b>production</b>, puis validez.</li>
+          <li>Onglet <b>Règles</b> : effacez tout le texte, collez celui préparé ci-dessous, puis touchez « Publier ».</li>
+        </ol>
+        <label class="field">Adresse e-mail de l'éditeur (la vôtre)
+          <input id="edIn" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="vous@gmail.com">
+        </label>
+        <label class="field">Adresse e-mail du commandant (lecture seule)
+          <input id="rdIn" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="commandant@gmail.com">
+        </label>
+        <p class="muted small">Ce sont les adresses des comptes créés dans Firebase. Pour plusieurs personnes, séparez les adresses par une virgule.</p>
+        <div class="btn-row"><button id="rulesGen" class="btn primary" type="button">Préparer les règles</button></div>
+        <p id="rulesMsg" class="err" role="status"></p>
+        <div id="rulesBox" class="grid12" hidden>
+          <textarea id="rulesOut" class="plain" readonly rows="9" spellcheck="false" aria-label="Règles de sécurité à copier"></textarea>
+          <div class="btn-row"><button id="rulesCopy" class="btn primary" type="button">Copier les règles</button></div>
+        </div>
+      </div>
+
+      <div id="invCard" class="card grid12">
+        <h2><span class="num">3</span>Inviter le commandant</h2>
+        <p class="muted">Envoyez-lui ce lien (par WhatsApp, par exemple). Il l'ouvre sur son téléphone : l'application se relie toute seule, puis il se connecte avec son compte. Le lien ne contient aucun mot de passe.</p>
+        <label class="field">Lien d'invitation
+          <input id="invOut" type="text" readonly spellcheck="false">
+        </label>
+        <div class="btn-row">
+          <button id="invShare" class="btn primary" type="button" hidden>Partager</button>
+          <button id="invCopy" class="btn" type="button">Copier le lien</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-foot">
+      <button id="setupGo" class="btn primary" type="button" hidden>Ouvrir l'application</button>
+      <button id="setupDemo" class="btn" type="button" hidden>Essayer la démonstration</button>
+      <button id="setupBack" class="link" type="button" hidden>Retour</button>
+    </div>
+  </div>
+</section>
+
+<!-- Application -->
+<div id="appView" hidden>
+  <header class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-main">
+        <p id="eyebrow" class="eyebrow">Peloton musique · Service général</p>
+        <h1>Prise d'âmes</h1>
+        <p id="roPill" class="ro-pill" hidden>Lecture seule</p>
+      </div>
+      <div class="hero-side">
+        <p id="live" class="live" data-state="wait"><span class="dot" aria-hidden="true"></span><span id="liveTxt">Connexion…</span></p>
+        <button id="menuBtn" class="icon" type="button" aria-label="Compte et application" aria-expanded="false" aria-controls="acct">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="7.5" r="3.6"/><path d="M3.6 19c.9-3.9 3.9-5.7 7.4-5.7s6.5 1.8 7.4 5.7"/></svg>
+        </button>
+      </div>
+      <div id="acct" class="acct card" hidden>
+        <p class="acct-name" id="acctName"></p>
+        <p class="acct-role muted" id="acctRole"></p>
+        <button id="setupBtn" class="btn" type="button" hidden>Configuration et invitation</button>
+        <button id="installBtn" class="btn" type="button" hidden>Installer l'application</button>
+        <p id="iosHint" class="muted small" hidden>Pour installer : touchez le bouton Partager de Safari, puis « Sur l'écran d'accueil ».</p>
+        <p id="menuHint" class="muted small" hidden>Pour installer : ouvrez le menu du navigateur (⋮ ou ≡), puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</p>
+        <button id="logoutBtn" class="btn warn" type="button">Se déconnecter</button>
+        <p id="verTxt" class="muted small"></p>
+      </div>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="wrap">
+      <div class="datenav">
+        <button id="prev" class="icon" type="button" aria-label="Jour précédent"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
+        <label class="datepick"><span id="dateTxt">…</span><input id="dateIn" type="date" aria-label="Choisir une date"></label>
+        <button id="next" class="icon" type="button" aria-label="Jour suivant"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
+        <button id="today" class="ghost" type="button" hidden>Aujourd'hui</button>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Rubriques">
+        <button class="tab" role="tab" data-tab="effectif" aria-selected="true" type="button">Effectif</button>
+        <button class="tab" role="tab" data-tab="services" aria-selected="false" type="button">Services</button>
+        <button class="tab" role="tab" data-tab="rapport" aria-selected="false" type="button">Rapport</button>
+        <button class="tab" role="tab" data-tab="historique" aria-selected="false" type="button">7 jours</button>
+      </nav>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section id="p-effectif" class="panel" role="tabpanel">
+      <div id="grpBar" class="card grpbar" hidden>
+        <div class="lblrow">
+          <p class="lbl">Groupes</p>
+          <div class="wonly"><button id="grpNew" class="btn" type="button">+ Nouveau groupe</button></div>
+        </div>
+        <p id="grpHint" class="muted small" hidden></p>
+        <div id="grpChips" class="chips"></div>
+        <div class="wonly"><button id="grpEdit" class="link" type="button" hidden></button></div>
+      </div>
+
+      <div class="card">
+        <p id="grpNow" class="grpnow" hidden></p>
+        <div class="sum-top">
+          <div><span id="bigN" class="big">–</span><span id="bigOf" class="bigof"></span></div>
+          <div id="pointage" class="pointage"></div>
+        </div>
+        <div id="stack" class="stack" role="img" aria-label="Répartition de l'effectif"></div>
+        <div id="chips" class="chips"></div>
+        <p id="maj" class="maj"></p>
+      </div>
+
+      <details id="pupDet" class="card pup" open>
+        <summary>Par pupitre</summary>
+        <div id="pupList"></div>
+      </details>
+
+      <div class="listhead">
+        <h2 id="listTitle">Éléments</h2>
+        <div class="wonly"><button id="bulk" class="btn" type="button" hidden></button> <button id="bulkNo" class="link" type="button" hidden>Annuler</button></div>
+      </div>
+      <ul id="roster" class="roster"></ul>
+      <p id="rosterEmpty" class="empty" hidden></p>
+
+      <details id="manage" class="card wonly" hidden>
+        <summary>Gérer la liste du peloton</summary>
+        <form id="addForm" class="form" autocomplete="off">
+          <div class="fgrid">
+            <label class="field">Grade<input id="aGrade" list="dlGrade" maxlength="8" placeholder="MDL" autocapitalize="characters"></label>
+            <label class="field">Nom et prénom<input id="aNom" maxlength="60" placeholder="KOUASSI Yao" required></label>
+            <label class="field">Pupitre<input id="aPup" list="dlPup" maxlength="30" placeholder="Trompette"></label>
+          </div>
+          <div><button class="btn primary" type="submit">Ajouter à la liste</button></div>
+        </form>
+        <hr class="sep">
+        <form id="impForm" class="form">
+          <label class="field">Importer une liste (une ligne par élément : GRADE NOM Prénom ; Pupitre)
+            <textarea id="impTxt" rows="5" placeholder="MDL KOUASSI Yao ; Trompette&#10;BRI TRAORE Awa ; Clarinette"></textarea>
+          </label>
+          <div><button class="btn" type="submit">Importer</button></div>
+        </form>
+        <hr class="sep">
+        <ul id="mlist" class="mlist"></ul>
+      </details>
+    </section>
+
+    <section id="p-services" class="panel" role="tabpanel" hidden>
+      <div class="card"><div id="svcSum"></div></div>
+      <ul id="svcList" class="svc-list"></ul>
+      <div class="wonly"><button id="copyPrev" class="btn" type="button" hidden>Reprendre les services de la veille</button></div>
+      <div id="addCard" class="card wonly">
+        <h2>Ajouter un service</h2>
+        <p id="tplHint" class="muted small"></p>
+        <div id="tplChips" class="chips"></div>
+        <div class="btn-row"><button id="svcNew" class="btn primary" type="button">Nouveau service</button></div>
+      </div>
+      <details id="tplManage" class="card wonly">
+        <summary>Mes services habituels</summary>
+        <p class="muted small">Créez ici les services qui reviennent souvent (garde, levée des couleurs, répétition…). Ils apparaissent ensuite dans « Ajouter un service » : un seul toucher suffit pour les mettre sur le jour affiché.</p>
+        <ul id="tplList" class="mlist"></ul>
+        <div class="btn-row"><button id="tplNew" class="btn" type="button">+ Nouveau service habituel</button></div>
+      </details>
+    </section>
+
+    <section id="p-rapport" class="panel" role="tabpanel" hidden>
+      <div class="card">
+        <label class="field" for="obs">Observations du service général
+          <textarea id="obs" rows="3" maxlength="600" placeholder="Fait marquant, consigne du commandant, besoin logistique…"></textarea>
+        </label>
+      </div>
+      <div class="card">
+        <div class="cardhead">
+          <h2>Compte rendu</h2>
+          <div class="cardbtns">
+            <button id="shareRep" class="btn" type="button" hidden>Partager</button>
+            <button id="copyRep" class="btn primary" type="button">Copier</button>
+          </div>
+        </div>
+        <textarea id="repText" class="plain" readonly aria-label="Texte du compte rendu"></textarea>
+      </div>
+    </section>
+
+    <section id="p-historique" class="panel" role="tabpanel" hidden>
+      <div class="card">
+        <h2>Derniers jours pointés</h2>
+        <div id="hist"></div>
+        <div id="legend" class="legend"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<datalist id="dlGrade"><option value="CNE"><option value="LTN"><option value="SLT"><option value="ASP"><option value="MAJ"><option value="ADC"><option value="ADJ"><option value="MDC"><option value="MDL"><option value="BRC"><option value="BRI"><option value="GND"></datalist>
+<datalist id="dlPup"><option value="Chef de musique"><option value="Clarinette"><option value="Saxophone"><option value="Flûte"><option value="Trompette"><option value="Clairon"><option value="Cor"><option value="Trombone"><option value="Euphonium"><option value="Tuba"><option value="Tambour"><option value="Percussions"><option value="Encadrement"></datalist>
+<datalist id="dlSvc"><option value="Levée des couleurs"><option value="Descente des couleurs"><option value="Répétition"><option value="Prestation"><option value="Cérémonie"><option value="Garde"><option value="Permanence"><option value="Piquet d'incendie"><option value="Corvée"></datalist>
+
+<!-- Fenêtre de saisie (groupes, services) -->
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="shTitle" tabindex="-1">
+    <header class="sheet-head">
+      <h2 id="shTitle"></h2>
+      <button id="shClose" class="icon" type="button" aria-label="Fermer sans enregistrer"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+    </header>
+    <form id="shForm" class="sheet-body" autocomplete="off" novalidate></form>
+    <footer class="sheet-foot">
+      <p id="shMsg" class="err" role="alert"></p>
+      <button id="shSave" class="btn primary" type="submit" form="shForm">Enregistrer</button>
+      <button id="shCancel" class="btn" type="button">Annuler</button>
+      <button id="shDel" class="btn warn" type="button" hidden>Supprimer</button>
+    </footer>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="config.js"></script>
+<script src="demo-db.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
